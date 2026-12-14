@@ -1,18 +1,14 @@
 import Link from "next/link";
-import NewsletterForm from "./NewsletterForm";
 
 export default function Footer() {
 	return (
-		<footer className="border-t border-white/10 bg-black">
+		<footer className="border-t border-white/10 bg-black print:hidden">
 			<div className="mx-auto max-w-7xl px-4 py-10">
-				<div className="mb-12">
-					<NewsletterForm />
-				</div>
 				<div className="grid grid-cols-1 gap-8 md:grid-cols-4">
 					<div className="space-y-2">
 						<p className="text-sm font-semibold text-white">EXTROWORLD</p>
 						<p className="text-sm text-zinc-400">
-							Dosáhni svých snů s Extroworld.
+							Dosáhni svých snů s Extroworld. Prodej jsme ukončili.
 						</p>
 					</div>
 					<div className="space-y-2">
@@ -21,9 +17,9 @@ export default function Footer() {
 						<p className="text-sm text-zinc-400">STORE@EXTROWORLD.COM</p>
 					</div>
 					<div className="space-y-2">
-						<p className="text-sm font-semibold text-white">Shop</p>
-						<Link href="/products" className="block text-sm text-zinc-400 hover:text-white">
-							Produkty
+						<p className="text-sm font-semibold text-white">Značka</p>
+						<Link href="/archiv" className="block text-sm text-zinc-400 hover:text-white">
+							Archiv
 						</Link>
 						<Link href="/about" className="block text-sm text-zinc-400 hover:text-white">
 							O značce

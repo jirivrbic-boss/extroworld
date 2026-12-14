@@ -1,26 +1,17 @@
 'use client';
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import { db } from "@/lib/firebase";
-import { doc, getDoc } from "firebase/firestore";
+import OrderFallback from "@/components/OrderFallback";
 import { COMPANY } from "@/lib/company";
+import { statusLabel } from "@/lib/orders";
+import { useOrder } from "@/lib/useOrder";
 
 export default function OrderInvoicePage() {
-  const params = useParams<{ id: string }>();
-  const [order, setOrder] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const { id } = useParams<{ id: string }>();
+  const state = useOrder(id);
   const search = useSearchParams();
-
-  useEffect(() => {
-    const load = async () => {
-      const ref = doc(db, "orders", params.id);
-      const snap = await getDoc(ref);
-      setOrder(snap.exists() ? { id: snap.id, ...snap.data() } : null);
-      setLoading(false);
-    };
-    load();
-  }, [params.id]);
+  const order = state.status === "ready" ? state.order : null;
 
   // Pokud je požadavek se ?print=1, po načtení faktury automaticky otevři tisk (pro stažení do PDF)
   useEffect(() => {
@@ -34,8 +25,8 @@ export default function OrderInvoicePage() {
     }
   }, [order, search]);
 
-  if (loading) return <div className="p-6 text-zinc-400">Generuji…</div>;
-  if (!order) return <div className="p-6 text-zinc-400">Faktura nenalezena.</div>;
+  if (state.status !== "ready") return <OrderFallback status={state.status} />;
+  if (!order) return null;
 
   const issued = order?.createdAt?.toDate ? order.createdAt.toDate() : new Date();
   const issuedDate = new Date(issued).toLocaleDateString("cs-CZ");
@@ -90,7 +81,7 @@ export default function OrderInvoicePage() {
           </tr>
         </thead>
         <tbody>
-          {order?.items?.map((i: any, idx: number) => (
+          {order?.items?.map((i, idx) => (
             <tr key={idx}>
               <td className="border p-2">{i.name}{i.size ? ` (${i.size})` : ''}</td>
               <td className="border p-2 text-right">{i.quantity}</td>
@@ -105,8 +96,8 @@ export default function OrderInvoicePage() {
       </table>
 
       <div className="mt-6 text-sm">
-        <div>Způsob úhrady: {order?.stripePaymentId ? 'Karta (Stripe)' : (order?.status === 'paid' ? '100% sleva' : '—')}</div>
-        <div>Stav: {order?.status}</div>
+        <div>Způsob úhrady: {order?.stripePaymentId ? 'Karta (Stripe)' : (Number(order.discountPercent) === 100 ? '100% sleva' : '—')}</div>
+        <div>Stav: {statusLabel(order.status)}</div>
       </div>
     </div>
   );

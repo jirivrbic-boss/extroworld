@@ -27,7 +27,7 @@ export default function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[60] mx-auto w-full max-w-5xl p-3">
+    <div className="fixed inset-x-0 bottom-0 z-[60] mx-auto w-full max-w-5xl p-3 print:hidden">
       <div className="rounded-lg border border-white/10 bg-zinc-900/95 p-4 text-sm text-zinc-200 shadow-lg backdrop-blur">
         <p className="mb-3">
           Tento web používá soubory cookies pro analýzu a zlepšení služeb. Pokračováním souhlasíte

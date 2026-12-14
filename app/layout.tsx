@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-	title: "EXTROWORLD — Streetwear",
+	title: "EXTROWORLD — Archiv značky",
 	description:
-		"Nejvíce unikátní a kontroverzní značka oblečení v Česku. Dosáhni svých snů s Extroworld.",
+		"Archiv české streetwear značky Extroworld. Prodej jsme ukončili, kousky a komunita zůstávají.",
 	icons: [
 		{ rel: "icon", url: "/media/ikona%20webu.png", type: "image/png" },
 		{ rel: "shortcut icon", url: "/media/ikona%20webu.png", type: "image/png" },

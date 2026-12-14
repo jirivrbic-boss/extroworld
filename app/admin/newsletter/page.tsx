@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { auth, db } from "@/lib/firebase";
-import { signInAnonymously } from "firebase/auth";
+import { db } from "@/lib/firebase";
 import { collection, getDocs, orderBy, query } from "firebase/firestore";
 
 type Sub = {
@@ -11,7 +10,6 @@ type Sub = {
 	name?: string | null;
 	source?: string | null;
 	segments?: string[] | null;
-	createdAt?: any;
 };
 
 export default function AdminNewsletterPage() {
@@ -20,41 +18,33 @@ export default function AdminNewsletterPage() {
 	const [error, setError] = useState<string | null>(null);
 	const [selected, setSelected] = useState<Set<string>>(new Set());
 
-	useEffect(() => {
-		const boot = async () => {
-			try {
-				if (!auth.currentUser) await signInAnonymously(auth);
-			} catch {}
-			await load();
-		};
-		void boot();
-	}, []);
-
 	const load = async () => {
-		setLoading(true);
-		setError(null);
 		try {
 			const qSubs = query(collection(db, "newsletter"), orderBy("createdAt", "desc"));
 			const snap = await getDocs(qSubs);
 			const arr: Sub[] = [];
 			snap.forEach((d) => {
-				const data = d.data() as any;
+				const data = d.data();
 				arr.push({
 					id: d.id,
 					email: data.email,
 					name: data.name ?? null,
 					source: data.source ?? null,
-					segments: data.segments ?? null,
-					createdAt: data.createdAt
+					segments: data.segments ?? null
 				});
 			});
 			setList(arr);
-		} catch (e: any) {
-			setError(e?.message ?? "Chyba při načítání.");
+			setError(null);
+		} catch {
+			setError("Seznam se nepodařilo načíst.");
 		} finally {
 			setLoading(false);
 		}
 	};
+
+	useEffect(() => {
+		void (async () => load())();
+	}, []);
 
 	const csv = useMemo(() => {
 		const rows = [["email", "name", "source", "segments"].join(",")];
@@ -140,7 +130,7 @@ export default function AdminNewsletterPage() {
 
 	return (
 		<div>
-			<h1 className="mb-4 text-xl font-semibold text-white">Newsletter — přihlášení</h1>
+			<h1 className="mb-4 text-xl font-semibold text-white">Newsletter — sebrané e‑maily</h1>
 			<div className="mb-4 flex items-center gap-2">
 				<button onClick={load} className="rounded border border-white/15 px-3 py-1 text-xs text-white hover:bg-white/10">
 					Obnovit

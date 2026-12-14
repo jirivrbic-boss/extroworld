@@ -17,10 +17,10 @@ export default function AboutPage() {
 					<h1 className="mb-6 text-3xl font-bold tracking-tight text-white">Kdo jsme</h1>
 					<div className="space-y-4 text-zinc-200">
 						<p>
-							Jsme ta nejvíce unikátní a kontroverzní značka oblečení, kterou můžeš v Česku najít.
+							Jsme ta nejvíce unikátní a kontroverzní značka oblečení, kterou jsi mohl v Česku najít.
 						</p>
 						<p>
-							Našim cílem není jen prodávat oblečení, ale vybudovat komunitu lidí, která se vymyká současným konvencím. Chceme dodat světu to, co mu chybí: Lidi, kteří se nebojí vyčnívat z davu a být kontroverzní, kteří se neřídí podle názorů ostatních a ví, že jsou schopni si nastavit “nemožné” cíle a překonat je.
+							Naším cílem nebylo jen prodávat oblečení, ale vybudovat komunitu lidí, která se vymyká současným konvencím. Chceme dodat světu to, co mu chybí: Lidi, kteří se nebojí vyčnívat z davu a být kontroverzní, kteří se neřídí podle názorů ostatních a ví, že jsou schopni si nastavit “nemožné” cíle a překonat je.
 						</p>
 						<p>
 							Směřujeme k tomu, aby naše komunita byla interaktivní a mohla mezi sebou sdílet individuální hodnoty.

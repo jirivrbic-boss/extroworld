@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --background: #000000;
+  --foreground: #ededed;
 }
 
 @theme inline {
@@ -12,40 +13,10 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
-}
-
-/* Mobile readability: make text white inside dark containers */
-@media (max-width: 640px) {
-  .bg-black,
-  .bg-zinc-900 {
-    color: #ffffff;
-  }
-  /* Zesvětli tmavé texty uvnitř tmavých bloků, ale NE uvnitř prvků s bílým pozadím */
-  .bg-black :where(.text-black, .text-zinc-900, .text-zinc-800, .text-zinc-700, .text-zinc-600):not(.bg-white):not([class*="bg-white"]) ,
-  .bg-zinc-900 :where(.text-black, .text-zinc-900, .text-zinc-800, .text-zinc-700, .text-zinc-600):not(.bg-white):not([class*="bg-white"]) {
-    color: #ffffff !important;
-  }
-  header.bg-black a {
-    color: #ffffff !important;
-  }
-  /* Výjimky: prvky s bílým pozadím musí mít tmavý text kvůli čitelnosti */
-  .bg-black :is(a,button).bg-white,
-  .bg-black :is(a,button)[class*="bg-white"],
-  .bg-zinc-900 :is(a,button).bg-white,
-  .bg-zinc-900 :is(a,button)[class*="bg-white"] {
-    color: #000000 !important;
-  }
 }
 
 /* BubbleMenu styles (global) */
@@ -121,9 +92,9 @@ body {
 .bubble-menu-items .pill-col:nth-child(4):nth-last-child(2) { margin-left: calc(100%/6); }
 .bubble-menu-items .pill-col:nth-child(4):last-child { margin-left: calc(100%/3); }
 .bubble-menu-items .pill-link {
-  --pill-bg:#000000; --pill-color:#111; --pill-border:rgba(0,0,0,.12); --item-rot:0deg; --pill-min-h:160px; --hover-bg:#f3f4f6; --hover-color:#111;
+  --pill-bg:#000000; --pill-color:#111; --pill-border:rgba(255,255,255,.25); --item-rot:0deg; --pill-min-h:160px; --hover-bg:#f3f4f6; --hover-color:#111;
   width:100%; min-height:var(--pill-min-h); padding:clamp(1.5rem,3vw,8rem) 0; font-size:clamp(1.5rem,4vw,4rem); font-weight:400;
-  line-height:0; border-radius:999px; background:var(--pill-bg); color:var(--pill-color); text-decoration:none;
+  line-height:0; border-radius:999px; border:1px solid var(--pill-border); background:var(--pill-bg); color:var(--pill-color); text-decoration:none;
   box-shadow:0 4px 14px rgba(0,0,0,.1); display:flex; align-items:center; justify-content:center; position:relative;
   transition: background .3s ease, color .3s ease; will-change:transform; box-sizing:border-box; white-space:nowrap; overflow:hidden; height:10px;
 }

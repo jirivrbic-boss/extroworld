@@ -2,44 +2,35 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    match /products/{id} {
-      allow read: if true;
-      allow write: if request.auth != null;
+    // Admin = existuje dokument admins/{uid}. Vytváří se ručně ve Firebase konzoli.
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
-    match /categories/{id} {
-      allow read: if true;
-      allow write: if request.auth != null;
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
     }
 
     match /users/{uid} {
-      // čtení povoleno všem přihlášeným (kvůli administraci načítané z klienta s anonymním přihlášením)
-      allow read: if request.auth != null;
-      // zápis jen vlastníkovi
-      allow write: if request.auth != null && request.auth.uid == uid;
-    }
-    // Umožni stejná pravidla i pro podkolekce (např. users/{uid}/wishlist/*)
-    match /users/{uid}/{document=**} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
     }
 
+    // Prodej skončil: nové objednávky nejdou vytvořit, admin smí měnit jen stav.
     match /orders/{orderId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null;
+      allow read: if isAdmin()
+        || (request.auth != null && resource.data.userId == request.auth.uid)
+        || (request.auth != null
+            && request.auth.token.email_verified == true
+            && resource.data.customer.email == request.auth.token.email);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
     }
 
-    match /loyaltyCodes/{codeId} {
-      allow read, write: if request.auth != null;
-    }
-
-    // Newsletter: dovol vytvoření všem (přihlášení není nutné), čtení jen přihlášeným.
     match /newsletter/{docId} {
-      allow create: if true;
-      allow read: if request.auth != null;
-      allow update, delete: if false;
+      allow read: if isAdmin();
     }
+
+    // Vše ostatní (products, categories, loyaltyCodes, wishlist) je bez přístupu.
   }
 }
-
-

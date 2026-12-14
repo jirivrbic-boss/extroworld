@@ -30,16 +30,16 @@ export default function HeroVideo() {
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.8, delay: 0.1 }}
 					>
-						Nejvíce unikátní a kontroverzní streetwear v Česku. Přidej se.
+						Prodej jsme ukončili. Díky všem, kdo do toho šli s námi.
 					</motion.p>
 					<motion.a
-						href="/products"
+						href="/archiv"
 						className="mt-8 inline-block rounded bg-white px-6 py-3 text-sm font-semibold text-black hover:bg-zinc-200"
 						initial={{ opacity: 0, y: 20 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.8, delay: 0.2 }}
 					>
-						SHOP NOW
+						PROJÍT ARCHIV
 					</motion.a>
 				</div>
 			</div>

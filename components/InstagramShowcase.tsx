@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 
 type Item = {
@@ -8,6 +9,14 @@ type Item = {
   alt?: string;
   label?: string;
 };
+
+// Vrstvy od prostřední karty ven, poslední je skrytá
+const LAYERS = [
+  { width: 420, offset: 0, top: "0%", scale: 1, opacity: 1, z: 20 },
+  { width: 320, offset: 360, top: "6%", scale: 0.95, opacity: 0.8, z: 10 },
+  { width: 260, offset: 520, top: "12%", scale: 0.9, opacity: 0.6, z: 5 },
+  { width: 260, offset: 620, top: "12%", scale: 0.9, opacity: 0, z: 1 }
+];
 
 function Card({
   item,
@@ -29,13 +38,13 @@ function Card({
       style={{ zIndex: z, ...style }}
       aria-label="Otevřít příspěvek na Instagramu"
     >
-      <div className="w-full h-full">
-        <img
-          src={item.src}
-          alt={item.alt ?? "Instagram post"}
-          className="h-full w-full object-cover"
-        />
-      </div>
+      <Image
+        src={item.src}
+        alt={item.alt ?? "Instagram post"}
+        fill
+        sizes="420px"
+        className="object-cover"
+      />
       <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded bg-white/95 px-4 py-1 text-xs font-semibold text-black shadow">
         {item.label ?? "@extroworld_"}
       </div>
@@ -49,17 +58,6 @@ export default function InstagramShowcase({ items }: { items: Item[] }) {
   const [paused, setPaused] = useState(false);
   const [isSm, setIsSm] = useState(false);
   const n = items.length;
-  const get = (offset: number) => {
-    if (n === 0) return undefined;
-    const i = ((index + offset) % n + n) % n;
-    return items[i];
-  };
-  const center = get(0);
-  const left1 = get(-1);
-  const right1 = get(1);
-  const left2 = get(-2);
-  const right2 = get(2);
-
   useEffect(() => {
     if (n === 0) return;
     if (paused) return;
@@ -89,99 +87,35 @@ export default function InstagramShowcase({ items }: { items: Item[] }) {
     return;
   }, []);
   const scale = isSm ? 0.7 : 1;
-  const wCenter = 420 * scale;
-  const wNear = 320 * scale;
-  const wFar = 260 * scale;
-  const offNear = 360 * scale;
-  const offFar = 520 * scale;
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-16" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <h2 className="mb-6 text-xl font-semibold text-white text-center">Sleduj nás</h2>
       <div className="relative h-[70vh] w-full overflow-hidden">
-        {/* druhá vrstva (nejzadnější) */}
-        {left2 ? (
-          <Card
-            item={left2}
-            z={5}
-            className="aspect-[3/4]"
-            style={{
-              width: wFar,
-              left: `calc(50% - ${offFar}px)`,
-              top: "12%",
-              transform: "translateX(-50%) scale(0.9)",
-              opacity: 0.6,
-              transition: "transform 600ms cubic-bezier(0.2,0.8,0.2,1), opacity 600ms"
-            }}
-          />
-        ) : null}
-        {right2 ? (
-          <Card
-            item={right2}
-            z={5}
-            className="aspect-[3/4]"
-            style={{
-              width: wFar,
-              left: `calc(50% + ${offFar}px)`,
-              top: "12%",
-              transform: "translateX(-50%) scale(0.9)",
-              opacity: 0.6,
-              transition: "transform 600ms cubic-bezier(0.2,0.8,0.2,1), opacity 600ms"
-            }}
-          />
-        ) : null}
-
-        {/* první zadní vrstva */}
-        {left1 ? (
-          <Card
-            item={left1}
-            z={10}
-            className="aspect-[3/4]"
-            style={{
-              width: wNear,
-              left: `calc(50% - ${offNear}px)`,
-              top: "6%",
-              transform: "translateX(-50%) scale(0.95)",
-              opacity: 0.8,
-              transition: "transform 600ms cubic-bezier(0.2,0.8,0.2,1), opacity 600ms"
-            }}
-          />
-        ) : null}
-        {right1 ? (
-          <Card
-            item={right1}
-            z={10}
-            className="aspect-[3/4]"
-            style={{
-              width: wNear,
-              left: `calc(50% + ${offNear}px)`,
-              top: "6%",
-              transform: "translateX(-50%) scale(0.95)",
-              opacity: 0.8,
-              transition: "transform 600ms cubic-bezier(0.2,0.8,0.2,1), opacity 600ms"
-            }}
-          />
-        ) : null}
-
-        {/* hlavní karta v popředí – přesně doprostřed */}
-        {center ? (
-          <Card
-            item={center}
-            z={20}
-            className="aspect-[3/4]"
-            style={{
-              width: wCenter,
-              left: "50%",
-              top: 0,
-              transform: "translateX(-50%)",
-              boxShadow:
-                "0 25px 60px rgba(0,0,0,0.6), 0 10px 20px rgba(0,0,0,0.3)",
-              transition: "transform 600ms cubic-bezier(0.2,0.8,0.2,1), opacity 600ms"
-            }}
-          />
-        ) : null}
+        {items.map((item, i) => {
+          // Vzdálenost od prostřední karty, např. pro 7 karet −3 až 3
+          let offset = (((i - index) % n) + n) % n;
+          if (offset > n / 2) offset -= n;
+          const layer = LAYERS[Math.min(Math.abs(offset), LAYERS.length - 1)];
+          return (
+            <Card
+              key={item.src}
+              item={item}
+              z={layer.z}
+              className="aspect-[3/4]"
+              style={{
+                width: layer.width * scale,
+                left: `calc(50% + ${Math.sign(offset) * layer.offset * scale}px)`,
+                top: layer.top,
+                transform: `translateX(-50%) scale(${layer.scale})`,
+                opacity: layer.opacity,
+                visibility: layer.opacity === 0 ? "hidden" : "visible",
+                transition: "all 600ms cubic-bezier(0.2,0.8,0.2,1), z-index 0s"
+              }}
+            />
+          );
+        })}
       </div>
     </div>
   );
 }
-

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { auth, db } from "@/lib/firebase";
-import { signInAnonymously } from "firebase/auth";
+import { db } from "@/lib/firebase";
+import { isPaid } from "@/lib/orders";
 import { collection, getDocs } from "firebase/firestore";
 
 export default function AdminStats() {
@@ -10,19 +10,16 @@ export default function AdminStats() {
 	const [revenue, setRevenue] = useState(0);
 	const [usersCount, setUsersCount] = useState(0);
 	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState(false);
 
 	useEffect(() => {
 		const load = async () => {
 			try {
-				if (!auth.currentUser) await signInAnonymously(auth);
-			} catch {}
-			setLoading(true);
-			try {
 				const oSnap = await getDocs(collection(db, "orders"));
 				let rev = 0;
 				oSnap.forEach((d) => {
-					const data = d.data() as any;
-					if (data.status === "paid") {
+					const data = d.data();
+					if (isPaid(data.status)) {
 						rev += Number(data.priceTotal ?? 0);
 					}
 				});
@@ -30,6 +27,8 @@ export default function AdminStats() {
 				setRevenue(rev);
 				const uSnap = await getDocs(collection(db, "users"));
 				setUsersCount(uSnap.size);
+			} catch {
+				setError(true);
 			} finally {
 				setLoading(false);
 			}
@@ -40,10 +39,13 @@ export default function AdminStats() {
 	if (loading) {
 		return <p className="text-sm text-zinc-400">Načítám statistiky…</p>;
 	}
+	if (error) {
+		return <p className="text-sm text-red-400">Statistiky se nepodařilo načíst.</p>;
+	}
 	return (
 		<div className="grid grid-cols-1 gap-4 md:grid-cols-3">
 			<Stat title="Objednávky" value={ordersCount.toString()} />
-			<Stat title="Příjmy (paid)" value={`${revenue} Kč`} />
+			<Stat title="Zaplaceno celkem" value={`${revenue} Kč`} />
 			<Stat title="Uživatelé" value={usersCount.toString()} />
 		</div>
 	);

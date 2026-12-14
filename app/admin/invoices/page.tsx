@@ -2,69 +2,40 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { auth, db } from "@/lib/firebase";
-import { signInAnonymously } from "firebase/auth";
+import { db } from "@/lib/firebase";
 import { collection, getDocs, orderBy, query } from "firebase/firestore";
-
-type Invoice = {
-  id: string;
-  invoiceNumber?: string;
-  customerName?: string;
-  priceTotal: number;
-  status: string;
-  createdAt?: any;
-};
+import { customerName, isPaid, type Order } from "@/lib/orders";
 
 export default function AdminInvoicesPage() {
-  const [list, setList] = useState<Invoice[]>([]);
+  const [list, setList] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [qText, setQText] = useState("");
 
-  useEffect(() => {
-    const boot = async () => {
-      try {
-        if (!auth.currentUser) await signInAnonymously(auth);
-      } catch {}
-      await load();
-    };
-    boot();
-  }, []);
-
   const load = async () => {
-    setLoading(true);
     try {
-      const qOrders = query(collection(db, "orders"), orderBy("createdAt", "desc"));
-      const snap = await getDocs(qOrders);
-      const arr: Invoice[] = [];
-      snap.forEach((d) => {
-        const data = d.data() as any;
-        // Zobraz faktury vždy, pokud je zaplaceno NEBO je 100% sleva NEBO máme vygenerované číslo faktury
-        const show =
-          (data.status === "paid") ||
-          (Number(data.discountPercent) === 100) ||
-          Boolean(data.invoiceNumber);
-        if (!show) return;
-        arr.push({
-          id: d.id,
-          invoiceNumber: data.invoiceNumber,
-          customerName: data.customerName || `${data?.customer?.firstName ?? ""} ${data?.customer?.lastName ?? ""}`.trim(),
-          priceTotal: data.priceTotal,
-          status: data.status,
-          createdAt: data.createdAt
-        });
-      });
-      setList(arr);
+      const snap = await getDocs(query(collection(db, "orders"), orderBy("createdAt", "desc")));
+      const orders = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Order);
+      // Zobraz faktury, pokud je zaplaceno NEBO je 100% sleva NEBO máme vygenerované číslo faktury
+      setList(orders.filter((o) => isPaid(o.status) || Number(o.discountPercent) === 100 || Boolean(o.invoiceNumber)));
+      setError(false);
+    } catch {
+      setError(true);
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => load())();
+  }, []);
 
   const filtered = useMemo(() => {
     const t = qText.trim().toLowerCase();
     if (!t) return list;
     return list.filter((i) => {
       const num = (i.invoiceNumber || i.id || "").toLowerCase();
-      const name = (i.customerName || "").toLowerCase();
+      const name = customerName(i).toLowerCase();
       return num.includes(t) || name.includes(t);
     });
   }, [list, qText]);
@@ -86,6 +57,8 @@ export default function AdminInvoicesPage() {
       <div className="rounded border border-white/10 bg-zinc-900 p-4 overflow-x-auto">
         {loading ? (
           <p className="text-sm text-zinc-400">Načítám…</p>
+        ) : error ? (
+          <p className="text-sm text-red-400">Faktury se nepodařilo načíst.</p>
         ) : filtered.length === 0 ? (
           <p className="text-sm text-zinc-400">Žádné faktury.</p>
         ) : (
@@ -103,10 +76,10 @@ export default function AdminInvoicesPage() {
               {filtered.map((o) => (
                 <tr key={o.id} className="border-t border-white/10">
                   <td className="py-2">{o.invoiceNumber || o.id}</td>
-                  <td className="py-2">{o.customerName || "—"}</td>
+                  <td className="py-2">{customerName(o) || "—"}</td>
                   <td className="py-2">{o.priceTotal} Kč</td>
                   <td className="py-2">
-                    {o.createdAt?.toDate ? new Date(o.createdAt.toDate()).toLocaleString("cs-CZ") : "—"}
+                    {o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString("cs-CZ") : "—"}
                   </td>
                   <td className="py-2">
                     <Link

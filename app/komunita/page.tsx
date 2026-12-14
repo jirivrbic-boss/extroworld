@@ -1,4 +1,5 @@
 // Masonry verze bez 3D galerie
+import Image from "next/image";
 
 const images = [
 	"/media/komunita/4.png",
@@ -43,10 +44,13 @@ export default function KomunitaPage() {
 				<div className="columns-1 gap-4 sm:columns-2 md:columns-3 lg:columns-4">
 					{images.map(({ src }) => (
 						<figure key={src} className="mb-4 break-inside-avoid">
-							<img
+							<Image
 								src={src}
 								alt="Komunita"
-								className="w-full rounded-2xl border border-white/10 object-cover grayscale"
+								width={600}
+								height={800}
+								sizes="(min-width: 1024px) 310px, (min-width: 640px) 50vw, 100vw"
+								className="h-auto w-full rounded-2xl border border-white/10 object-cover grayscale"
 							/>
 						</figure>
 					))}

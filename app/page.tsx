@@ -1,26 +1,21 @@
+import ArchiveGrid from "@/components/ArchiveGrid";
 import HeroVideo from "@/components/HeroVideo";
-import ProductGrid from "@/components/ProductGrid";
 import Link from "next/link";
 
 export default function Home() {
-  return (
+	return (
 		<div className="bg-black">
 			<HeroVideo />
 			<section className="mx-auto max-w-7xl px-4 py-12">
-				<div className="mb-6 flex items-center justify-between">
-					<h2 className="text-xl font-semibold text-white">Nejnovější drop</h2>
-					<Link href="/products" className="text-sm text-zinc-300 hover:text-white">
-						Zobrazit vše
-					</Link>
-				</div>
-				<ProductGrid take={8} />
+				<h2 className="mb-6 text-xl font-semibold text-white">Co jsme vydali</h2>
+				<ArchiveGrid />
 			</section>
 			<section className="mx-auto max-w-7xl px-4 pb-16">
 				<div className="rounded-lg border border-white/10 bg-zinc-900 p-6 text-zinc-300">
 					<p className="mb-4 text-lg font-medium text-white">Kdo jsme</p>
 					<p className="text-sm">
-						Jsme ta nejvíce unikátní a kontroverzní značka oblečení, kterou můžeš v Česku najít.
-						Našim cílem není jen prodávat oblečení, ale vybudovat komunitu lidí, která se vymyká současným konvencím.
+						Jsme ta nejvíce unikátní a kontroverzní značka oblečení, kterou jsi mohl v Česku najít.
+						Naším cílem nebylo jen prodávat oblečení, ale vybudovat komunitu lidí, která se vymyká současným konvencím.
 					</p>
 					<Link
 						href="/about"
@@ -28,8 +23,8 @@ export default function Home() {
 					>
 						Více o nás
 					</Link>
-        </div>
+				</div>
 			</section>
-    </div>
-  );
+		</div>
+	);
 }

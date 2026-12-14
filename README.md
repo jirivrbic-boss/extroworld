@@ -20,17 +20,15 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## Environment variables
+## Archiv
 
-Create a `.env.local` file (not committed) and set:
+Prodej skončil, web je archiv značky. Kousky a jejich fotky se upravují v `lib/archive.ts`.
 
-```
-STRIPE_SECRET_KEY=__YOUR_STRIPE_SECRET_KEY__
-```
+## Administrace a pravidla databáze
 
-On Vercel, set the same variable in Project → Settings → Environment Variables and redeploy.
+Web nepotřebuje žádné proměnné prostředí. Přístup do `/admin` má účet z Firebase Authentication, pro který ve Firestore existuje dokument `admins/{uid}` (stačí prázdný, vytváří se ve Firebase konzoli).
 
-If používáte GitHub Secrets, vytvořte `STRIPE_SECRET_KEY` v repo a na Vercelu ho můžete importovat do Environment Variables (nebo nastavit ručně).
+Obsah `firestore.rules` a `storage.rules` se musí po změně nahrát do Firebase konzole (Firestore → Rules, Storage → Rules).
 
 ## Learn More
 
